@@ -477,10 +477,10 @@ expect(io.open("harvester.lua"):read("*a"):find('{"cncharvester.no-empty-refiner
 local info_src = assert(io.open("info.json", "r")):read("*a")
 expect(info_src:find('"name": "Red-Alert-Harvester"', 1, true) ~= nil, "mod name is singular Red-Alert-Harvester")
 expect(info_src:find('"name": "Red-Alert-Harvesters"', 1, true) == nil, "mod name is not the plural portal mismatch")
-expect(info_src:find('"version": "2.1.17"', 1, true) ~= nil, "pack version is 2.1.17")
+expect(info_src:find('"version": "2.1.19"', 1, true) ~= nil, "pack version is 2.1.19")
 expect(info_src:find('"factorio_version": "2.1"', 1, true) ~= nil, "factorio_version is 2.1")
 expect(info_src:find('"factorio_version": "2.0"', 1, true) == nil, "factorio_version is not 2.0")
-expect(info_src:find("base >= 2.1.0", 1, true) ~= nil, "base dependency is 2.1")
+expect(info_src:find("base >= 2.1.20", 1, true) ~= nil, "base dependency is 2.1.20")
 expect(info_src:find("base >= 2.0", 1, true) == nil, "base dependency is not pinned to 2.0")
 expect(info_src:find("Factorio%-Tiberium >= 2%.1%.0") ~= nil, "optional Tiberium dep is 2.1")
 local proto_scan = {

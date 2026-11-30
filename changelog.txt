@@ -1,10 +1,12 @@
 ---------------------------------------------------------------------------------------------------
 Version: 2.1.19
-Date: 2026-11-24
+Date: 2026-11-30
   Info:
-    - Pack version 2.1.19. Hotfix on the Factorio 2.1 line (portal pack 2.1.17, git branch 2.1.17). Zip/folder name is Red-Alert-Harvester_2.1.19. factorio_version stays 2.1. Base dependency is 2.1.20, because ItemPrototype.fuel_categories does not exist before that. 2.1.18 remains the separate Factorio 2.0 backdate. Do not merge this 2.1 line to master.
+    - Pack version 2.1.19 is the Factorio 2.1 mainline. Zip/folder name is Red-Alert-Harvester_2.1.19. factorio_version is 2.1. Base dependency is 2.1.20, because ItemPrototype.fuel_categories does not exist before that.
+  Changes:
+    - Factorio 2.0 is deprecated. 2.1.18 stays the final 2.0 build. There will be no further 2.0 updates. New play is this 2.1.19 pack on Factorio 2.1.20 or newer.
   Bugfixes:
-    - Factorio 2.1.20 replaced ItemPrototype.fuel_category with fuel_categories (array) and errors if the old field is set. cncharvester-hybrid-charge now sets fuel_categories = {"cncharvester-hybrid"}.
+    - Factorio 2.1.20 replaced ItemPrototype.fuel_category with fuel_categories (array) and errors if the old field is set. cncharvester-hybrid-charge now sets fuel_categories = {"cncharvester-hybrid"}. That is the portal 2.1.17 launch crash on 2.1.20+.
     - Data-stage scan: the car burner already uses fuel_categories. No equipment prototype and no other item sets fuel_category. No other 2.1.20-2.1.25 data-stage removals apply (utility zoom constants, FluidBox temperatures, pipe sprite variations, proxy-container circuit connectors). Runtime does not read LuaItemPrototype.fuel_category or LuaPlayer.spectator.
 ---------------------------------------------------------------------------------------------------
 Version: 2.1.17

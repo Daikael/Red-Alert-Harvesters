@@ -5,7 +5,7 @@
   "author": "Daikael",
   "contact": "https://mods.factorio.com/mod/Red-Alert-Harvester",
   "homepage": "https://forums.factorio.com/viewtopic.php?f=190&t=88754&p=509990#p509990",
-  "description": "Resource harvesting Ore trucks, tiberium harvesters, and refineries from Red Alert and Tiberium Dawn. This pack targets Factorio 2.1.20+ experimental/beta (separate from the 2.0.0 line).",
+  "description": "Resource harvesting Ore trucks, tiberium harvesters, and refineries from Red Alert and Tiberium Dawn. Factorio 2.1.20+ is the supported line (pack 2.1.19). Factorio 2.0 is deprecated; 2.1.18 is the final 2.0 build.",
   "dependencies": [
     "base >= 2.1.20",
     "? Factorio-Tiberium >= 2.1.0",
