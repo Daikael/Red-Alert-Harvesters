@@ -1,4 +1,6 @@
 require "utilities"
+require "hybriddrive"
+require "aiwatch"
 
 local beltAreas = {
 	N = { -- North.
@@ -24,10 +26,7 @@ local function belt_direction(dir)
 end
 
 local function refinery_inventory(self)
-	if self.entity and self.entity.valid then
-		return self.entity.get_inventory(defines.inventory.chest)
-	end
-	return nil
+	return HybridDrive.container_inventory(self.entity)
 end
 
 Refinery = {
@@ -67,17 +66,17 @@ Refinery = {
 		if not (entity and entity.valid) then
 			return false
 		end
-		local refineryEntities = entity.surface.find_entities_filtered {
-			name = "refinery"
-		}
+		local surface = entity.surface
 		local closestRefinery = false
 		local minDistSq = math.huge
-		for _, refineryEntity in pairs(refineryEntities) do
-			local refinery = storage.refineries[refineryEntity.unit_number]
-			if conditionFunc(refinery) then
+		-- Tracked list only — never find_entities_filtered on the hot path.
+		for _, refinery in pairs(storage.refineries or {}) do
+			local refineryEntity = refinery and refinery.entity
+			if refineryEntity and refineryEntity.valid
+			and refineryEntity.surface == surface
+			and conditionFunc(refinery) then
 				local dPos = Vector.subtract(entity.position, refineryEntity.position)
 				local distSq = Vector.lengthsq(dPos)
-
 				if distSq < minDistSq then
 					closestRefinery = refinery
 					minDistSq = distSq
@@ -93,10 +92,12 @@ Refinery = {
 	New = function(entity)
 		local self = {
 			entity = entity,
+			unit_number = entity and entity.unit_number,
 			tickOffset = game.tick % 240,
 			hasBelts = false,
 			belts = {N = {}, E = {}, S = {}, W = {}},
 			reserved = false,
+			reserved_by = nil,
 		}
 		setmetatable(self, {__index = Refinery})
 		return self
@@ -106,6 +107,7 @@ Refinery = {
 		-- The entity is already being removed by the game; only drop bookkeeping.
 		self.entity = nil
 		self.reserved = false
+		self.reserved_by = nil
 	end,
 
 	Onload = function(self)
@@ -137,22 +139,52 @@ Refinery = {
 		DrawFloatingText(self.entity.surface, self.entity, text, color or {r = 1, g = 1, b = 1}, 60)
 	end,
 
-	Reserve = function(self)
-		if self.reserved then
-			Error("Reserved an already reserved refinery.")
-		end
+	Reserve = function(self, holder)
 		self.reserved = true
+		local id = holder and holder.vehicle and holder.vehicle.unit_number
+		self.reserved_by = id
+		local pad_id = self.unit_number or (self.entity and self.entity.unit_number)
+		if pad_id and storage and AiWatch and AiWatch.note_reserved then
+			AiWatch.note_reserved(storage, pad_id, id)
+		end
 	end,
 
 	UnReserve = function(self)
-		if not self.reserved then
-			Error("Unreserved a non-reserved refinery.")
-		end
+		local pad_id = self.unit_number or (self.entity and self.entity.unit_number)
 		self.reserved = false
+		self.reserved_by = nil
+		-- Cheap pad-free signal: free_tick + wake only the next waiter id.
+		if pad_id and storage and AiWatch and AiWatch.wake_next_claimant then
+			AiWatch.wake_next_claimant(storage, pad_id, game and game.tick or 0)
+		end
 	end,
 
+	-- True while a living truck still holds this pad. A leaked `reserved`
+	-- with no holder (stuck approach / old save) is reclaimed so the queue
+	-- can move.
 	IsOccupied = function(self)
-		return self.reserved
+		if not self.reserved then
+			return false
+		end
+		local ent_id = self.entity and self.entity.unit_number
+		local id = self.reserved_by
+		local holder = id and storage and storage.cncharvesters and storage.cncharvesters[id]
+		if holder and holder.reservedRefinery and holder.targetRefinery == ent_id then
+			if holder.vehicle and holder.vehicle.valid then
+				return true
+			end
+		end
+		if storage and storage.cncharvesters and ent_id then
+			for hid, h in pairs(storage.cncharvesters) do
+				if h and h.reservedRefinery and h.targetRefinery == ent_id and h.vehicle and h.vehicle.valid then
+					self.reserved_by = h.vehicle.unit_number or hid
+					return true
+				end
+			end
+		end
+		self.reserved = false
+		self.reserved_by = nil
+		return false
 	end,
 
 	GetAvailableSlots = function(self)
@@ -162,19 +194,9 @@ Refinery = {
 		return math.max(0, inv.count_empty_stacks())
 	end,
 
+	-- Convertible burnables HybridDrive will accept (not nuclear / hybrid-charge).
 	HasFuel = function(self)
-		local inv = refinery_inventory(self)
-		if not inv then
-			return false
-		end
-		local found = false
-		EachInventoryItem(inv, function(itemName)
-			local proto = ItemPrototype(itemName)
-			if proto and proto.fuel_value and proto.fuel_value > 0 then
-				found = true
-			end
-		end)
-		return found
+		return HybridDrive.container_has_convertible(self.entity)
 	end,
 
 	IsFull = function(self)
