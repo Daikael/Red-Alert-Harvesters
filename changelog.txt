@@ -1,4 +1,25 @@
 ---------------------------------------------------------------------------------------------------
+Version: 2.2.0
+Date: 2026-12-02
+  Info:
+    - Pack version 2.2.0 on the Factorio 2.1 mainline. Zip/folder name is Red-Alert-Harvester_2.2.0. factorio_version is 2.1. Base dependency is 2.1.20. Factorio 2.0 stays deprecated; 2.1.18 is the final 2.0 build.
+    - Ported onto 2.1 APIs from the 2.0 2.2.0 line (150d587 through 74a2c6a, d07e1f8) plus belt immunity (c674b1e). braking_force / friction_force, recipe categories, fuel_categories, and disabled_by_script are unchanged. No SafeQuality shim.
+  Changes:
+    - Startup setting Automatic harvester testing enables the slow chunk ore/Tiberium index and physical auto-drive. Restart required. Default off.
+    - Auto-drive uses LuaSurface.request_path and car riding_state. FindingOre takes the nearest indexed chunk. Trees that threaten the hull are mined into the trunk, or destroyed if the trunk is full. Refinery dump/approach is the north dump face. Full, fuel-low, or non-impact damage drives to the refinery. Low-fuel arrival transfers chest burnables into the truck fuel tank, then converts into the hybrid pool. Sibling trucks are pathfinder obstacles (hidden cncharvester-path-blocker). A nose-to-nose pin stops, reverse-wiggles if the rear is clear, then repaths. Waypoint turns rotate in place, then accelerate. No teleport as the normal path.
+    - Per-truck inventory panel on the left of the car GUI: Automatic operation and Pause when somebody jumps in. When Automatic harvester testing is off, the panel is a one-line notice. Auto on and pause off: rider is passenger so AI riding_state works. Auto on and pause on: enter as driver, AI yields, resume on exit. auto_enabled is only cleared by a real inventory checkbox click.
+    - Refinery container exposes circuit connectors (circuit_wire_max_distance = vanilla 9) so red/green wires read chest item counts.
+  Bugfixes:
+    - Ore Truck and Tiberium harvester set has_belt_immunity so empty cars are not stranded on transport belts.
+    - Multi-truck dump reserves the pad when claiming it. Waiters queue without no-empty-refinery spam. Pad holder wins peel so queued trucks do not ram.
+    - StartDrive no longer request_paths every tick to the same destination. Waiters idle and scan storage.refineries only.
+    - Map load does not destroy path blockers or StartDrive on the first tick. Idle LOAD_GRACE_TICKS before any path request.
+    - AiWatch is UPS-throttled: 90-tick stagger, max 3 full evals per tick, cheap skip classes before inventory reads. True reboot streaks hop only after a clear-only attempt, capped range, cooldown even on a miss. Never hop while queued for a pad or while a player is driving.
+    - Pathfinder dummies stay simple-entity and are reused (cap 16), then destroyed when the path ends. Passenger demote moves the same character to the passenger seat. Hitch helpers still raise_built = false.
+    - Old tester maps run one versioned storage migration that clears ghost pad/refuel/pathfinder state. It does not rewrite auto_enabled, cargo, or positions.
+    - on_load only rebinds metatables so loading a save does not CRC-mismatch storage.
+    - Home paths are not rejected just because a waypoint passes near another harvester. Clustered trucks: lowest unit_number peels; others yield.
+---------------------------------------------------------------------------------------------------
 Version: 2.1.19
 Date: 2026-11-30
   Info:

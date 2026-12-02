@@ -2,18 +2,18 @@
 
 Resource trucks and a dump refinery from Command & Conquer / Red Alert.
 
-This pack is the **Factorio 2.1** line (pack **`2.1.19`**). It needs Factorio **2.1.20 or newer** (`factorio_version` **2.1**, `base >= 2.1.20`).
+This pack is the **Factorio 2.1** line (pack **`2.2.0`**). It needs Factorio **2.1.20 or newer** (`factorio_version` **2.1**, `base >= 2.1.20`). It adds the chunk index, physical auto-drive, AI panel, refuel, pad queue, and AiWatch throttle.
 
-Factorio 2.0 is deprecated. **`2.1.18`** (`Red-Alert-Harvester_2.1.18`, `factorio_version` 2.0) is the last 2.0 build. It will not get further updates. Do not install 2.1.19 on a 2.0 client.
+Factorio 2.0 is deprecated. **`2.1.18`** (`Red-Alert-Harvester_2.1.18`, `factorio_version` 2.0) is the last 2.0 build. It will not get further updates. Do not install 2.2.0 on a 2.0 client.
 
-- **2.1.20+ (current stable and headless):** this pack, **`Red-Alert-Harvester_2.1.19`**.
+- **2.1.20+ (current stable and headless):** this pack, **`Red-Alert-Harvester_2.2.0`**.
 - **2.0 only:** the frozen zip **`Red-Alert-Harvester_2.1.18`**.
 
 ## Development branch names
 
-The Factorio mod `info.json` **name** is singular **`Red-Alert-Harvester`** (portal slug). The pack folder is **`Red-Alert-Harvester_<version>`**. This candidate is branch `release/2.1-mainline`, pack **`2.1.19`**. Older version branches stay where they are.
+The Factorio mod `info.json` **name** is singular **`Red-Alert-Harvester`** (portal slug). The pack folder is **`Red-Alert-Harvester_<version>`**. This candidate is branch `cursor/2.1-ai-ups-port-490f`, pack **`2.2.0`**. Older version branches stay where they are.
 
-GitHub **Code → Download ZIP** produces a folder like **`Red-Alert-Harvesters-release-2.1-mainline`** (repo-prefixed). That is **not** a Factorio install folder. Install **`Red-Alert-Harvester_2.1.19.zip`**.
+GitHub **Code → Download ZIP** produces a repo-prefixed folder. That is **not** a Factorio install folder. Install **`Red-Alert-Harvester_2.2.0.zip`**.
 
 ## Install naming (Factorio will refuse the wrong zip)
 
@@ -22,28 +22,28 @@ Factorio checks the **file or folder name** against `info.json`. The check is **
 | What | Exact value |
 | --- | --- |
 | GitHub repo | `Red-Alert-Harvesters` |
-| Git branch (this pack) | `release/2.1-mainline` |
+| Git branch (this pack) | `cursor/2.1-ai-ups-port-490f` |
 | `info.json` `name` | `Red-Alert-Harvester` |
-| `info.json` `version` | `2.1.19` |
+| `info.json` `version` | `2.2.0` |
 | `info.json` `factorio_version` | `2.1` |
 | `base` | `>= 2.1.20` |
-| Folder in `mods/` | `Red-Alert-Harvester_2.1.19` |
-| Zip in `mods/` | `Red-Alert-Harvester_2.1.19.zip` |
+| Folder in `mods/` | `Red-Alert-Harvester_2.2.0` |
+| Zip in `mods/` | `Red-Alert-Harvester_2.2.0.zip` |
 | GitHub archive folder | repo-prefixed — **not** an install path |
 
-The rule is always `{info.json name}_{info.json version}`. Here that is **`Red-Alert-Harvester_2.1.19`**.
+The rule is always `{info.json name}_{info.json version}`. Here that is **`Red-Alert-Harvester_2.2.0`**.
 
 `info.json` must sit at the **zip root** or **one folder deep** with that same folder name:
 
 ```text
-Red-Alert-Harvester_2.1.19.zip
-  Red-Alert-Harvester_2.1.19/
+Red-Alert-Harvester_2.2.0.zip
+  Red-Alert-Harvester_2.2.0/
     info.json
     control.lua
     ...
 ```
 
-or the same files at the zip root. A zip named `Red-Alert-Harvesters.zip`, `Red-Alert-Harvesters_2.1.19.zip`, or a repo-prefixed archive will fail to load.
+or the same files at the zip root. A zip named `Red-Alert-Harvesters.zip`, `Red-Alert-Harvesters_2.2.0.zip`, or a repo-prefixed archive will fail to load.
 
 ### Where to put it
 
@@ -57,22 +57,35 @@ or the same files at the zip root. A zip named `Red-Alert-Harvesters.zip`, `Red-
 
 ```bash
 # from a clone of this branch
-rm -rf /tmp/Red-Alert-Harvester_2.1.19 /tmp/Red-Alert-Harvester_2.1.19.zip
-mkdir /tmp/Red-Alert-Harvester_2.1.19
-rsync -a --exclude .git --exclude .vscode --exclude test_2_1_features.lua ./ /tmp/Red-Alert-Harvester_2.1.19/
-cd /tmp && zip -r Red-Alert-Harvester_2.1.19.zip Red-Alert-Harvester_2.1.19
-# copy Red-Alert-Harvester_2.1.19.zip into your Factorio mods folder
+rm -rf /tmp/Red-Alert-Harvester_2.2.0 /tmp/Red-Alert-Harvester_2.2.0.zip
+mkdir /tmp/Red-Alert-Harvester_2.2.0
+rsync -a --exclude .git --exclude .vscode --exclude test_2_1_features.lua ./ /tmp/Red-Alert-Harvester_2.2.0/
+cd /tmp && zip -r Red-Alert-Harvester_2.2.0.zip Red-Alert-Harvester_2.2.0
+# copy Red-Alert-Harvester_2.2.0.zip into your Factorio mods folder
 ```
 
-On Windows: copy the repo into a folder literally named `Red-Alert-Harvester_2.1.19`, then zip that folder. Leave out `.git`, `.vscode`, and `test_2_1_features.lua`.
+On Windows: copy the repo into a folder literally named `Red-Alert-Harvester_2.2.0`, then zip that folder. Leave out `.git`, `.vscode`, and `test_2_1_features.lua`.
 
 ## Smoke test (2.1 experimental)
 
-1. Confirm the Mods list shows **C&C Harvesters** / `Red-Alert-Harvester` **2.1.19** with no load error **without** Factorio-Tiberium installed (2.1.12 failed assignID on `basic-solid-tiberium`; 2.1.15 failed AtlasBuilder on `transparent.png` at left_top=256x0; 2.1.17 failed on 2.1.20+ because `fuel_category` was removed). Use Factorio **2.1.20 or newer**. `factorio_version` must be **2.1**.
+1. Confirm the Mods list shows **C&C Harvesters** / `Red-Alert-Harvester` **2.2.0** with no load error **without** Factorio-Tiberium installed. Use Factorio **2.1.20 or newer**. `factorio_version` must be **2.1**.
 2. New Freeplay / sandbox. **Old World Harvesting** requires **solar energy**. Craft an Ore Truck (2×2 grid) and a Refinery. There is **no Hybrid-drive** item. The Tiberium harvester is unlocked by **Tiberium Harvesting** (requires electric engines) and crafts with electric engines.
 3. Fuel the truck, drive onto iron/copper/coal/stone. The **slave miner** on the hitch should produce **~1.50 ore/s** with no modules (one item about every 40 ticks). Tiberium is **~3.00/s**. Unload when you sit next to the refinery.
 4. SHIFT+E (or click the truck) opens the slave **mining-drill** (starts empty). That GUI is the energy bar: efficiency should lower draw, speed should raise it. Productivity modules should produce bonus ore (native drill prod, not a scripted coin-flip). Recipe solar+battery are **not** in the grid or bay. A charged portable battery should climb the hybrid bar while parked. An empty pool will not mine. Driving must **not** show a moving power pole, accumulator, chest, or floating ore-truck icon square.
-5. Optional: Mods → Startup → **Automatic harvester testing**, place a fueled truck near ore and a refinery, then save/reload.
+5. Optional: Mods → Startup → **Automatic harvester testing** (restart). That turns on the slow chunk index **and** physical auto-drive (pathfinder + car physics, no teleport). Open a truck’s inventory: **Automatic operation** (default on) and **Pause when somebody jumps in** (default off) sit on the left. Auto on + pause off: you ride as **passenger**, AI keeps rolling, WASD does nothing. Auto on + pause on: take the driver seat, AI yields, exit resumes. Uncheck Automatic operation (real click, inventory open) to drive. Enter must **not** dump you on the ground or turn auto off. Low-fuel auto trucks drive to a **fueled refinery** and pull burnables from the chest into the **fuel tank** (Ore Truck 2 slots, Tiberium 3; not the cargo trunk). Wire the refinery with red/green to **read chest contents** (enable inserters when iron-ore < N). A full truck **must still path home** even if another miner sits somewhere along the route (passing near a sibling is not a path fail). Several full trucks at one refinery dump **in turn** (no `no-empty-refinery` storm while the chest is free). Waiters stop clear of the dock; they must not ram the dumper. After loading a pad-storm save, trucks should leave within a few seconds (leftover path-blocker dummies are swept 8/tick near trucks/pads; they must not CTD load or permanently idle). Cluster three at one patch: they should leave / mine / go home on open ground without a mutual stuck storm. Lowest `unit_number` peels if they get close; the pad holder peels first at the dock. Nose-to-nose: the leader **reverses if the rear is clear, then soft-repaths** the same dest. From a stop, trucks **rotate in place** to face the next waypoint, then accelerate. Assignment is the **nearest indexed** patch (not capped at 8 chunks). Trees that sit in the way are mined or destroyed. Dock from the **north dump face**; ~7 tiles out still dumps/refuels. Remotes:
+
+```
+/c game.print(serpent.line(remote.call("Red-Alert-Harvester", "chunkindex_stats")))
+/c game.print(tostring(remote.call("Red-Alert-Harvester", "chunkindex_enabled")))
+/c remote.call("Red-Alert-Harvester", "chunkindex_overlay", true)
+/c game.print(serpent.line(remote.call('Red-Alert-Harvester','chunkindex_reseed')))
+/c game.print(serpent.line(remote.call('Red-Alert-Harvester','chunkindex_reseed', true)))
+/c game.print(serpent.line(remote.call('Red-Alert-Harvester','harvester_ai')))
+/c game.print(serpent.line(remote.call('Red-Alert-Harvester','path_blockers')))
+/c game.print(serpent.line(remote.call('Red-Alert-Harvester','entity_census')))
+```
+
+**Alt+I** (or the shortcut-bar **Chunk index overlay** button) toggles a pollution-style **map/minimap** overlay (not the world surface): **all** indexed charted chunks on the viewed surface. Green Tib, **orange** Tib-border+ore, yellow harvester / empty Tib-border, red ore, **dim** purple empty scanned, blank unscanned/fog. The chunk being scanned this tick blinks cyan. If the overlay looks striped, those blanks are still unindexed. Default reseed is **missing-only** (no automatic full-map re-chew). Full refresh is `chunkindex_reseed` + `true` or `chunkindex_reseed_full`. Scanner is **1 chunk / 10 ticks** (~1.85 h for 40k generated). Auto-drive assigns the **nearest indexed** patch (no 256-tile cap). Off destroys the overlay render objects.
 
 ## Drive-and-harvest rate
 
