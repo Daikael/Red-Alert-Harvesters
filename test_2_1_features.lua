@@ -120,7 +120,7 @@ expect(math.abs(Scoop.parasitic_joules(-0.4) - 72000) < 1, "1x eff-3 = 72 kJ for
 expect(math.abs(Scoop.parasitic_joules(-0.8) - 24000) < 1, "2x eff-3 = 24 kJ floor for 1 item")
 expect(Scoop.parasitic_joules(0.5) > Scoop.parasitic_joules(0), "speed-consumption raises tax")
 
-expect(HybridDrive.is_banned_fuel("nuclear-fuel"), "nuclear-fuel banned")
+expect(not HybridDrive.is_banned_fuel("nuclear-fuel"), "nuclear-fuel is truck fuel in 2.1")
 expect(HybridDrive.is_banned_fuel("uranium-fuel-cell"), "uranium-fuel-cell banned")
 expect(HybridDrive.is_banned_fuel("fusion-power-cell"), "fusion-power-cell banned")
 expect(HybridDrive.is_banned_fuel("cncharvester-hybrid-charge"), "hidden charge banned")
@@ -159,8 +159,8 @@ expect(from_coal.remaining_burning_fuel == 1100, "remaining is previous plus con
 local nuclear = {currently_burning = "nuclear-fuel", remaining_burning_fuel = 1210000000}
 HybridDrive.lock_charge(nuclear, nil)
 expect(nuclear.currently_burning == HybridDrive.CHARGE_ITEM, "nuclear identity is rewritten to charge")
-expect(nuclear.remaining_burning_fuel == 0, "nuclear remaining is discarded")
-expect(not HybridDrive.has_energy({valid = true, burner = nuclear}), "nuclear latch is treated as empty")
+expect(nuclear.remaining_burning_fuel == HybridDrive.POOL_CAP, "nuclear latch fills the 80 MJ bar")
+expect(HybridDrive.has_energy({valid = true, burner = nuclear}), "capped nuclear latch can drive")
 
 local leftover = {currently_burning = "cncharvester-hybrid-charge", remaining_burning_fuel = 1000000}
 expect(HybridDrive.add_burner_energy(leftover, 500) == 500, "grid refill continues above the old 4s / 300 kJ cap")
@@ -214,9 +214,9 @@ local spark_vehicle = {
 		return {valid = true, get_item_count = function() return 0 end, _items = {}}
 	end,
 }
-expect(HybridDrive.apply_spark_if_empty(spark_vehicle) == true, "empty tank gets a spark")
-expect(spark_vehicle.burner.remaining_burning_fuel == 2000, "nuclear leftover is replaced by 2 kJ spark")
-expect(spark_vehicle.burner.currently_burning == HybridDrive.CHARGE_ITEM, "spark is not nuclear/coal")
+expect(HybridDrive.apply_spark_if_empty(spark_vehicle) == false, "nuclear latch is energy, not an empty tank")
+expect(spark_vehicle.burner.remaining_burning_fuel == HybridDrive.POOL_CAP, "nuclear latch is capped at 80 MJ")
+expect(spark_vehicle.burner.currently_burning == HybridDrive.CHARGE_ITEM, "burn identity is hybrid-charge")
 
 local tank_items = {coal = 2}
 local convert_vehicle = {
@@ -477,7 +477,7 @@ expect(io.open("harvester.lua"):read("*a"):find('{"cncharvester.no-empty-refiner
 local info_src = assert(io.open("info.json", "r")):read("*a")
 expect(info_src:find('"name": "Red-Alert-Harvester"', 1, true) ~= nil, "mod name is singular Red-Alert-Harvester")
 expect(info_src:find('"name": "Red-Alert-Harvesters"', 1, true) == nil, "mod name is not the plural portal mismatch")
-expect(info_src:find('"version": "2.1.19"', 1, true) ~= nil, "pack version is 2.1.19")
+expect(info_src:find('"version": "2.1.20"', 1, true) ~= nil, "pack version is 2.1.20")
 expect(info_src:find('"factorio_version": "2.1"', 1, true) ~= nil, "factorio_version is 2.1")
 expect(info_src:find('"factorio_version": "2.0"', 1, true) == nil, "factorio_version is not 2.0")
 expect(info_src:find("base >= 2.1.20", 1, true) ~= nil, "base dependency is 2.1.20")
