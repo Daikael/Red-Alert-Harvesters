@@ -1,5 +1,7 @@
 # Factorio 2.0 backdate (pack 2.1.18)
 
+Historical note only. Factorio 2.0 is deprecated. Pack 2.1.18 is the final 2.0 build. The supported pack is 2.1.19 on Factorio 2.1.20+.
+
 This branch is the **public Factorio 2.0** port of the tester-approved **2.1.17** gameplay. It is **not** the live 2.0 stable pack on `master` (singular `Red-Alert-Harvester` 2.0.0) and it is **not** the 2.1 experimental line.
 
 **Do not merge to `master`.** Do not rename or delete branch `2.1.17` / draft PR #15.

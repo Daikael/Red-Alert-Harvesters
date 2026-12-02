@@ -4,8 +4,8 @@ data:extend(
 		type = "recipe",
 		name = "refinery",
 		enabled = false,
-		-- Factorio 2.0 RecipePrototype.category (string). 2.1 replaced this with categories.
-		category = "crafting",
+		-- 2.1: RecipePrototype.category / additional_categories were removed; use categories.
+		categories = {"crafting"},
 		ingredients =
 		{
 			{type = "item", name = "stone-brick", amount = 100},
