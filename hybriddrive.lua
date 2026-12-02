@@ -16,9 +16,10 @@ HybridDrive.NUCLEAR_FUELS = {
 	["nuclear-fuel"] = true,
 	["fusion-power-cell"] = true,
 }
+-- nuclear-fuel is a 1.21 GJ chemical fuel in Factorio 2.1, so the truck
+-- slot accepts it. Do not delete it. One item fills the 80 MJ pool.
 HybridDrive.BANNED_FUELS = {
 	["uranium-fuel-cell"] = true,
-	["nuclear-fuel"] = true,
 	["fusion-power-cell"] = true,
 	["cncharvester-hybrid-charge"] = true,
 }
@@ -175,9 +176,7 @@ function HybridDrive.lock_charge(burner, remaining)
 	end
 	local burning = HybridDrive.currently_burning_name(burner)
 	local current = burner.remaining_burning_fuel or 0
-	if HybridDrive.is_nuclear_identity(burning) then
-		current = 0
-	end
+	-- A latched multi-GJ burn is real energy. Cap it at the pool.
 	if remaining ~= nil then
 		current = remaining
 	end
@@ -317,10 +316,6 @@ function HybridDrive.strip_banned_fuel(vehicle)
 	if not (vehicle and vehicle.valid) then
 		return
 	end
-	local burner = vehicle.burner
-	if burner and HybridDrive.is_nuclear_identity(HybridDrive.currently_burning_name(burner)) then
-		HybridDrive.lock_charge(burner, 0)
-	end
 	local inv = fuel_inventory(vehicle)
 	if not (inv and inv.valid) then
 		return
@@ -366,15 +361,20 @@ function HybridDrive.convert_inventory_fuels(vehicle, target_joules)
 		end
 		local left = count
 		while left > 0 and current < want do
-			if current + fv > HybridDrive.POOL_CAP then
+			local room = HybridDrive.POOL_CAP - current
+			if room <= 0 then
 				break
 			end
 			local removed = inv.remove(InventoryItemStack(name, 1, quality))
 			if removed < 1 then
 				break
 			end
-			current = current + fv
-			added = added + fv
+			local gain = fv
+			if gain > room then
+				gain = room
+			end
+			current = current + gain
+			added = added + gain
 			left = left - 1
 		end
 	end)
@@ -477,9 +477,6 @@ function HybridDrive.prepare_vehicle(vehicle)
 	end
 	storage.starter_fuel_given[id] = true
 	HybridDrive.strip_banned_fuel(vehicle)
-	if vehicle.burner and HybridDrive.is_nuclear_identity(HybridDrive.currently_burning_name(vehicle.burner)) then
-		HybridDrive.lock_charge(vehicle.burner, 0)
-	end
 end
 
 -- Recycler exploit: never script-insert these as removable stacks on place.
@@ -651,10 +648,7 @@ function HybridDrive.maintain(vehicle)
 	HybridDrive.convert_inventory_fuels(vehicle)
 	local burning = HybridDrive.currently_burning_name(vehicle.burner)
 	if burning ~= HybridDrive.CHARGE_ITEM then
-		local keep = 0
-		if burning and not HybridDrive.is_nuclear_identity(burning) then
-			keep = vehicle.burner.remaining_burning_fuel or 0
-		end
+		local keep = vehicle.burner.remaining_burning_fuel or 0
 		HybridDrive.lock_charge(vehicle.burner, keep)
 	end
 end
