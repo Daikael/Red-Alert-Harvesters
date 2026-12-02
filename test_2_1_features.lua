@@ -120,7 +120,7 @@ expect(math.abs(Scoop.parasitic_joules(-0.4) - 72000) < 1, "1x eff-3 = 72 kJ for
 expect(math.abs(Scoop.parasitic_joules(-0.8) - 24000) < 1, "2x eff-3 = 24 kJ floor for 1 item")
 expect(Scoop.parasitic_joules(0.5) > Scoop.parasitic_joules(0), "speed-consumption raises tax")
 
-expect(HybridDrive.is_banned_fuel("nuclear-fuel"), "nuclear-fuel banned")
+expect(not HybridDrive.is_banned_fuel("nuclear-fuel"), "nuclear-fuel is truck fuel in 2.1")
 expect(HybridDrive.is_banned_fuel("uranium-fuel-cell"), "uranium-fuel-cell banned")
 expect(HybridDrive.is_banned_fuel("fusion-power-cell"), "fusion-power-cell banned")
 expect(HybridDrive.is_banned_fuel("cncharvester-hybrid-charge"), "hidden charge banned")
@@ -159,8 +159,8 @@ expect(from_coal.remaining_burning_fuel == 1100, "remaining is previous plus con
 local nuclear = {currently_burning = "nuclear-fuel", remaining_burning_fuel = 1210000000}
 HybridDrive.lock_charge(nuclear, nil)
 expect(nuclear.currently_burning == HybridDrive.CHARGE_ITEM, "nuclear identity is rewritten to charge")
-expect(nuclear.remaining_burning_fuel == 0, "nuclear remaining is discarded")
-expect(not HybridDrive.has_energy({valid = true, burner = nuclear}), "nuclear latch is treated as empty")
+expect(nuclear.remaining_burning_fuel == HybridDrive.POOL_CAP, "nuclear latch fills the 80 MJ bar")
+expect(HybridDrive.has_energy({valid = true, burner = nuclear}), "capped nuclear latch can drive")
 
 local leftover = {currently_burning = "cncharvester-hybrid-charge", remaining_burning_fuel = 1000000}
 expect(HybridDrive.add_burner_energy(leftover, 500) == 500, "grid refill continues above the old 4s / 300 kJ cap")
@@ -214,8 +214,8 @@ local spark_vehicle = {
 		return {valid = true, get_item_count = function() return 0 end, _items = {}}
 	end,
 }
-expect(HybridDrive.apply_spark_if_empty(spark_vehicle) == true, "empty tank gets a spark")
-expect(spark_vehicle.burner.remaining_burning_fuel == 2000, "nuclear leftover is replaced by 2 kJ spark")
+expect(HybridDrive.apply_spark_if_empty(spark_vehicle) == false, "nuclear latch is energy, not an empty tank")
+expect(spark_vehicle.burner.remaining_burning_fuel == HybridDrive.POOL_CAP, "nuclear latch is capped at 80 MJ")
 expect(spark_vehicle.burner.currently_burning == HybridDrive.CHARGE_ITEM, "spark is not nuclear/coal")
 
 local tank_items = {coal = 2}
@@ -296,10 +296,11 @@ local function mock_fuel_inv(items, cap)
 end
 local chest_inv = mock_fuel_inv(chest_items, 1000)
 local tank_inv = mock_fuel_inv(tank_fill, 100)
-expect(HybridDrive.transfer_convertible_fuel(chest_inv, tank_inv) == 10, "refuel moves coal from chest to tank")
+expect(HybridDrive.transfer_convertible_fuel(chest_inv, tank_inv) == 15, "refuel moves coal and nuclear-fuel")
 expect((tank_fill.coal or 0) == 10, "tank received chest coal")
+expect((tank_fill["nuclear-fuel"] or 0) == 5, "tank received chest nuclear-fuel")
 expect((chest_items.coal or 0) == 0, "chest coal was removed by insert count")
-expect((chest_items["nuclear-fuel"] or 0) == 5, "nuclear stays in the chest")
+expect((chest_items["nuclear-fuel"] or 0) == 0, "chest nuclear-fuel was transferred")
 expect((chest_items["cncharvester-hybrid-charge"] or 0) == 1, "hidden charge is not transferred")
 expect((chest_items["iron-ore"] or 0) == 20, "ore is not transferred as fuel")
 local small_src = {coal = 10}

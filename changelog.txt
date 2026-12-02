@@ -10,6 +10,7 @@ Date: 2026-12-02
     - Per-truck inventory panel on the left of the car GUI: Automatic operation and Pause when somebody jumps in. When Automatic harvester testing is off, the panel is a one-line notice. Auto on and pause off: rider is passenger so AI riding_state works. Auto on and pause on: enter as driver, AI yields, resume on exit. auto_enabled is only cleared by a real inventory checkbox click.
     - Refinery container exposes circuit connectors (circuit_wire_max_distance = vanilla 9) so red/green wires read chest item counts.
   Bugfixes:
+    - Inserting nuclear-fuel no longer deletes it and leaves the fuel bar empty. In Factorio 2.1 that item is chemical (1.21 GJ) so the truck slot accepts it. One item fills the 80 MJ hybrid bar; the burn identity stays hidden hybrid-charge. Uranium fuel cells are still rejected. Coal and solid fuel behave as before.
     - Ore Truck and Tiberium harvester set has_belt_immunity so empty cars are not stranded on transport belts.
     - Multi-truck dump reserves the pad when claiming it. Waiters queue without no-empty-refinery spam. Pad holder wins peel so queued trucks do not ram.
     - StartDrive no longer request_paths every tick to the same destination. Waiters idle and scan storage.refineries only.
